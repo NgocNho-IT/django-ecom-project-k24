@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .profile-section {
+        background-color: #f8f9fa;
+        min-height: 80vh;
+        padding: 50px 0;
+    }
+    .profile-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(25, 135, 84, 0.1) !important;
+    }
+    .profile-header {
+        background: linear-gradient(135deg, #198754 0%, #145a32 100%);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        padding: 40px 20px;
+    }
+    /* Style cho các label và input của Django Form */
+    .profile-card label {
+        font-weight: 600;
+        font-size: 0.85rem;
+        color: #495057;
+        margin-bottom: 5px;
+        display: block;
+    }
+    .profile-card input {
+        border-radius: 10px;
+        padding: 12px;
+        border: 1px solid #dee2e6;
+        width: 100%;
+        margin-bottom: 15px;
+        transition: 0.3s;
+    }
+    .profile-card input:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+        outline: none;
+    }
+    .btn-update {
+        background-color: #198754;
+        border: none;
+        padding: 12px;
+        border-radius: 50px;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+    .btn-update:hover {
+        background-color: #145a32;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+    }
+    .btn-password {
+        border: 2px solid #198754;
+        color: #198754;
+        background: transparent;
+        padding: 10px;
+        border-radius: 50px;
+        font-weight: 600;
+        transition: 0.3s;
+    }
+    .btn-password:hover {
+        background-color: #198754;
+        color: white;
+    }
+</style>
+
+<section class="profile-section">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-7 col-lg-6">
+                <div class="card profile-card">
+                    <div class="profile-header text-center">
+                        <div class="mb-3">
+                            <i class="bi bi-person-bounding-box" style="font-size: 4rem;"></i>
+                        </div>
+                        <h2 class="fw-bold mb-0">HỒ SƠ CỦA NHỚ</h2>
+                        <p class="small opacity-75 mb-0">Quản lý thông tin cá nhân tại NNIT Shop</p>
+                    </div>
+
+                    <div class="card-body p-4 p-md-5 bg-white rounded-bottom-4">
+                        <form method="POST" action="{% url 'update_user' %}">
+                            {% csrf_token %}
+
+                            <div class="mb-2">
+                                {{ user_form.as_p }}
+                            </div>
+
+                            <div class="d-grid gap-3 mt-4">
+                                <button type="submit" class="btn btn-update text-white shadow-sm">
+                                    <i class="bi bi-check2-circle"></i> LƯU THAY ĐỔI
+                                </button>
+                                
+                                <hr class="my-3">
+                                
+                                <a href="{% url 'update_password' %}" class="btn btn-password text-center text-decoration-none">
+                                    <i class="bi bi-shield-lock"></i> Đổi mật khẩu bảo mật
+                                </a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="text-center mt-4">
+                    <a href="{% url 'home' %}" class="text-secondary text-decoration-none small">
+                        <i class="bi bi-house-door"></i> Quay lại trang chủ
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

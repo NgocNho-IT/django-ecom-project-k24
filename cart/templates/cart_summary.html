@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<header class="bg-success py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Giỏ hàng của bạn</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Kiểm tra lại sản phẩm trước khi thanh toán</p>
+        </div>
+    </div>
+</header>
+
+<div class="container mt-5 mb-5" style="min-height: 400px;">
+    {% if cart_variants %}
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                {% for variant in cart_variants %}
+                <div class="card mb-4 shadow-sm border-success border-opacity-25">
+                    <div class="row g-0 align-items-center">
+                        <div class="col-md-3 text-center">
+                            <img src="{{ variant.product.image.url }}" class="img-fluid rounded-start p-3" alt="{{ variant.product.name }}" style="max-height: 180px; object-fit: contain;">
+                        </div>
+                        <div class="col-md-9">
+                            <div class="card-body">
+                                <h5 class="card-title fw-bold text-dark">{{ variant.product.name }}</h5>
+                                
+                                <p class="text-muted small mb-2">
+                                    Màu sắc: <strong class="text-dark">{{ variant.color.name }}</strong> | 
+                                    Bộ nhớ: <strong class="text-dark">{{ variant.storage.capacity }}</strong> | 
+                                    Bản: <strong class="text-dark">{{ variant.network }}</strong>
+                                </p>
+
+                                {% if variant.is_sale %}
+                                    <p class="mb-3">
+                                        <span class="text-danger fw-bold fs-5">{{ variant.formatted_sale_price }} ₫</span>
+                                        <span class="text-muted text-decoration-line-through ms-2 small">{{ variant.formatted_price }} ₫</span>
+                                    </p>
+                                {% else %}
+                                    <p class="mb-3"><span class="text-success fw-bold fs-5">{{ variant.formatted_price }} ₫</span></p>
+                                {% endif %}
+
+                                <div class="row align-items-center">
+                                    <div class="col-auto">
+                                        <label class="fw-bold">Số lượng:</label>
+                                    </div>
+                                    <div class="col-auto">
+                                        <select class="form-select form-select-sm border-success" id="select{{ variant.id }}">
+                                            {% for key, value in quantities.items %}
+                                                {% if key == variant.id|slugify %}
+                                                    <option selected value="{{ value }}">{{ value }}</option>
+                                                {% endif %}
+                                            {% endfor %}
+                                            <option value="1">1</option>
+                                            <option value="2">2</option>
+                                            <option value="3">3</option>
+                                            <option value="4">4</option>
+                                            <option value="5">5</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-auto ms-auto">
+                                        <button type="button" data-index="{{ variant.id }}" class="btn btn-sm btn-outline-success update-cart me-2">
+                                            <i class="bi bi-arrow-clockwise"></i> Cập nhật
+                                        </button>
+                                        <button type="button" data-index="{{ variant.id }}" class="btn btn-sm btn-outline-danger delete-product">
+                                            <i class="bi bi-trash"></i> Xóa
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <div class="card shadow-sm border-0 bg-light mt-4">
+                    <div class="card-body p-4 text-end">
+                        <h4 class="mb-3">Tổng thanh toán: <span class="text-danger fw-bold ms-2">{{ totals }} ₫</span></h4>
+                        <a href="{% url 'home' %}" class="btn btn-outline-secondary px-4 me-2">Tiếp tục mua sắm</a>
+                        
+                        <a href="{% url 'checkout' %}" class="btn btn-success px-5 fw-bold">
+                            <i class="bi bi-credit-card me-2"></i> TIẾP TỤC ĐẶT HÀNG
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    {% else %}
+        <div class="text-center py-5">
+            <i class="bi bi-cart-x text-muted" style="font-size: 5rem;"></i>
+            <h3 class="text-muted mt-3 fw-bold">Giỏ hàng của bạn đang trống!</h3>
+            <p class="text-muted">Bạn chưa chọn sản phẩm nào vào giỏ hàng.</p>
+            <a href="{% url 'home' %}" class="btn btn-success mt-3 px-4 py-2">Khám phá sản phẩm ngay</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+// Logic cập nhật số lượng
+$(document).on('click', '.update-cart', function(e) {
+    e.preventDefault();
+    var variantid = $(this).data('index');
+
+    $.ajax({
+        type: 'POST',
+        url: '{% url "cart_update" %}',
+        data: {
+            variant_id: variantid,
+            product_qty: $('#select' + variantid + ' option:selected').val(),
+            csrfmiddlewaretoken: '{{ csrf_token }}',
+            action: 'post'
+        },
+        success: function(json) {
+            location.reload(); 
+        },
+        error: function(xhr, errmsg, err) {
+            console.log(err);
+        }
+    }); 
+});
+
+// Logic xóa sản phẩm khỏi giỏ
+$(document).on('click', '.delete-product', function(e) {
+    e.preventDefault();
+    var variantid = $(this).data('index');
+
+    $.ajax({
+        type: 'POST',
+        url: '{% url "cart_delete" %}',
+        data: {
+            variant_id: variantid,
+            csrfmiddlewaretoken: '{{ csrf_token }}',
+            action: 'post'
+        },
+        success: function(json) {
+            location.reload();
+        },
+        error: function(xhr, errmsg, err) {
+            console.log(err);
+        }
+    }); 
+});
+</script>
+{% endblock %}

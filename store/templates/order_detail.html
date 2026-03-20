@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<header class="bg-success py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Chi tiết đơn hàng #{{ order.id }}</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Cảm ơn Nhớ đã ủng hộ cửa hàng!</p>
+        </div>
+    </div>
+</header>
+
+<div class="container mt-5 mb-5">
+    <div class="row justify-content-center">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm border-success border-opacity-25 h-100">
+                <div class="card-header bg-light fw-bold text-success">THÔNG TIN GIAO HÀNG</div>
+                <div class="card-body">
+                    <p class="mb-1 text-muted small text-uppercase fw-bold">Người nhận:</p>
+                    <p class="fw-bold fs-5">{{ order.full_name }}</p>
+                    
+                    <p class="mb-1 text-muted small text-uppercase fw-bold">Email:</p>
+                    <p>{{ order.email }}</p>
+
+                    <p class="mb-1 text-muted small text-uppercase fw-bold">Địa chỉ:</p>
+                    <p class="mb-0">{{ order.shipping_address }}</p>
+                    <hr>
+                    <p class="mb-1 text-muted small text-uppercase fw-bold">Ngày đặt:</p>
+                    <p>{{ order.date_ordered|date:"d/m/Y H:i" }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-success text-white fw-bold d-flex justify-content-between">
+                    <span>DANH SÁCH SẢN PHẨM</span>
+                    <span>
+                        {% if order.shipped %}
+                            <span class="badge bg-light text-success">Đã giao hàng</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Đang xử lý</span>
+                        {% endif %}
+                    </span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="ps-4">Sản phẩm</th>
+                                    <th class="text-center">Số lượng</th>
+                                    <th class="text-end pe-4">Đơn giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in items %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <img src="{{ item.variant.product.image.url }}" alt="" style="width: 50px; height: 50px; object-fit: contain;" class="me-3">
+                                            <div>
+                                                <div class="fw-bold">{{ item.variant.product.name }}</div>
+                                                <small class="text-muted">{{ item.variant.color.name }} | {{ item.variant.storage.capacity }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">x{{ item.quantity }}</td>
+                                    <td class="text-end pe-4 fw-bold text-success">{{ item.price }} ₫</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="2" class="ps-4 fw-bold fs-5">TỔNG CỘNG:</td>
+                                    <td class="text-end pe-4 fw-bold text-danger fs-4">{{ order.amount_paid }} ₫</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 d-flex justify-content-between">
+                <a href="{% url 'orders' %}" class="btn btn-outline-success">
+                    <i class="bi bi-arrow-left"></i> Quay lại danh sách
+                </a>
+                <button onclick="window.print()" class="btn btn-secondary">
+                    <i class="bi bi-printer"></i> In hóa đơn
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

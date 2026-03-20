@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+ 
+    .auth-card {
+        border-radius: 20px;
+        border: none;
+        box-shadow: 0 10px 30px rgba(25, 135, 84, 0.1) !important;
+    }
+    
+
+    .form-control {
+        border-radius: 10px;
+        padding: 12px 15px;
+        border: 1px solid #ced4da;
+        transition: 0.3s;
+    }
+    
+    .form-control:focus {
+        border-color: #198754;
+        box-shadow: 0 0 0 0.25rem rgba(25, 135, 84, 0.15);
+    }
+
+
+    .form-text.text-muted {
+        display: block;
+        margin-top: 5px;
+        line-height: 1.4;
+    }
+
+ 
+    .btn-auth {
+        background: linear-gradient(45deg, #198754, #145a32);
+        border: none;
+        padding: 12px;
+        border-radius: 50px;
+        font-weight: bold;
+        letter-spacing: 1px;
+        transition: 0.3s;
+    }
+    .btn-auth:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(25, 135, 84, 0.3);
+        background: linear-gradient(45deg, #145a32, #0d3d26);
+    }
+    
+    .login-link { color: #198754; text-decoration: none; font-weight: 600; }
+    .login-link:hover { text-decoration: underline; }
+</style>
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card auth-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <div class="display-6 fw-bold text-success mb-2">NNIT SHOP</div>
+                    <h4 class="text-dark fw-bold">Tạo tài khoản mới</h4>
+                    <p class="text-muted small">Gia nhập cộng đồng công nghệ của Nhớ</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-dark small ms-1">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <div class="mt-1">
+                                    {{ field.help_text|safe }}
+                                </div>
+                            {% endif %}
+                            {% for error in field.errors %}
+                                <div class="text-danger small mt-1"><i class="bi bi-exclamation-circle"></i> {{ error }}</div>
+                            {% endfor %}
+                        </div>
+                    {% endfor %}
+
+                    <div class="d-grid gap-2 mt-4">
+                        <button type="submit" class="btn btn-auth text-white shadow-sm">
+                            ĐĂNG KÝ NGAY <i class="bi bi-arrow-right-short"></i>
+                        </button>
+                    </div>
+                </form>
+
+                <hr class="my-4 text-muted">
+
+                <div class="text-center">
+                    <p class="small mb-0">Bạn đã có tài khoản rồi?</p>
+                    <a href="{% url 'login' %}" class="login-link">Đăng nhập tại đây</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

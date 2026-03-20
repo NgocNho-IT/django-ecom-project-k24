@@ -1,0 +1,359 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .text-green { color: #198754 !important; }
+    .bg-green { background-color: #198754 !important; color: white; }
+    .border-green { border-color: #198754 !important; }
+    .btn-green { background-color: #198754; color: white; border: none; transition: 0.3s; }
+    .btn-green:hover { background-color: #146c43; color: white; }
+    .price-block { background-color: #e8f5e9; border-radius: 8px; padding: 15px; border: 1px dashed #198754; }
+    .price-main { font-size: 1.8rem; font-weight: bold; color: #dc3545; }
+    .price-old { text-decoration: line-through; color: #6c757d; font-size: 1.1rem; }
+    
+    .variant-option { border: 1px solid #ced4da; border-radius: 5px; padding: 8px 12px; cursor: pointer; display: inline-block; margin: 0 5px 10px 0; transition: 0.2s; }
+    .variant-option:hover, .variant-option.active { border-color: #198754; background-color: #e8f5e9; color: #198754; font-weight: bold; }
+    .tech-specs th { width: 35%; background-color: #f8f9fa; font-weight: 600; }
+    .color-dot { width: 15px; height: 15px; border-radius: 50%; display: inline-block; vertical-align: middle; border: 1px solid #ccc; margin-right: 5px; }
+    .related-card { transition: 0.3s; border: 1px solid #eee; }
+    .related-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; }
+</style>
+
+<div class="container mt-4 mb-5">
+    <div class="row">
+        <div class="col-md-5 mb-4">
+            <div class="card border-green shadow-sm text-center p-3">
+                <img src="{{ product.image.url }}" class="img-fluid" alt="{{ product.name }}" style="max-height: 450px; object-fit: contain;">
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h2 class="text-dark fw-bold">{{ product.name }}</h2>
+            
+            {% with default_variant=product.variants.first %}
+            <div class="price-block mb-4 mt-3">
+                {% if default_variant.is_sale %}
+                    <span class="price-main" id="display-price">{{ default_variant.formatted_sale_price }} ₫</span>
+                    <span class="price-old ms-2" id="display-old-price">{{ default_variant.formatted_price }} ₫</span>
+                {% else %}
+                    <span class="price-main" id="display-price">{{ default_variant.formatted_price }} ₫</span>
+                    <span class="price-old ms-2 d-none" id="display-old-price"></span>
+                {% endif %}
+            </div>
+
+            <form id="add-to-cart-form">
+                <div class="mb-3">
+                    <label class="fw-bold mb-2">Chọn Cấu hình:</label><br>
+                    {% for variant in product.variants.all %}
+                        <div class="variant-option storage-option {% if forloop.first %}active{% endif %}" data-variant-id="{{ variant.id }}">
+                            {{ variant.storage.capacity }} - {{ variant.network }}
+                        </div>
+                    {% endfor %}
+                    <input type="hidden" id="selected-variant" value="{{ default_variant.id }}">
+                </div>
+
+                <div class="mb-4">
+                    <label class="fw-bold mb-2">Màu sắc:</label><br>
+                    {% for variant in product.variants.all %}
+                        <div class="variant-option color-option {% if forloop.first %}active{% endif %}">
+                            <span class="color-dot" style="background-color: {{ variant.color.hex_code }};"></span>
+                            {{ variant.color.name }}
+                        </div>
+                    {% endfor %}
+                </div>
+
+                <div class="row align-items-center mb-3">
+                    <div class="col-auto"><label class="fw-bold">Số lượng:</label></div>
+                    <div class="col-auto">
+                        <select class="form-select border-green" id="qty-cart">
+                            <option value="1">1</option><option value="2">2</option><option value="3">3</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="d-grid gap-2 d-md-flex mt-4">
+                    {% if user.is_authenticated %}
+                        <button type="button" class="btn btn-green btn-lg px-5 fw-bold shadow-sm" id="add-cart">
+                            <i class="bi bi-cart-plus me-2"></i> THÊM VÀO GIỎ HÀNG
+                        </button>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-warning btn-lg px-5 fw-bold shadow-sm text-dark">
+                            <i class="bi bi-box-arrow-in-right me-2"></i> ĐĂNG NHẬP ĐỂ MUA HÀNG
+                        </a>
+                    {% endif %}
+                </div>
+            </form>
+            {% endwith %}
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="fw-bold text-success mb-4 border-bottom pb-2">
+                <i class="bi bi-stars me-2"></i>CÓ THỂ BẠN CŨNG THÍCH
+            </h3>
+            <div class="row row-cols-2 row-cols-md-4 g-4">
+                {% for related in related_products %}
+                <div class="col">
+                    <div class="card h-100 related-card shadow-sm">
+                        <a href="{% url 'product' related.id %}" class="text-decoration-none">
+                            <img src="{{ related.image.url }}" class="card-img-top p-3" alt="{{ related.name }}" style="height: 150px; object-fit: contain;">
+                            <div class="card-body text-center p-2">
+                                <h6 class="text-dark fw-bold text-truncate mb-1 small">{{ related.name }}</h6>
+                                <p class="text-danger small fw-bold mb-0">Xem chi tiết</p>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <p class="text-muted ps-3 italic">NNIT Shop đang cập nhật thêm gợi ý...</p>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <div class="row mt-5">
+        <div class="col-md-7 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-green fw-bold text-uppercase">ĐẶC ĐIỂM NỔI BẬT</div>
+                <div class="card-body text-justify" style="line-height: 1.8;">
+                    {{ product.description|safe }}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-5 mb-4">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-green fw-bold text-uppercase">THÔNG SỐ KỸ THUẬT</div>
+                <div class="card-body p-0">
+                    <table class="table table-striped tech-specs mb-0">
+                        <tbody>
+                            <tr><th>Màn hình:</th><td>{{ product.screen }}</td></tr>
+                            <tr><th>OS:</th><td>{{ product.os }}</td></tr>
+                            <tr><th>Camera sau:</th><td>{{ product.camera_back }}</td></tr>
+                            <tr><th>Camera trước:</th><td>{{ product.camera_front }}</td></tr>
+                            <tr><th>CPU:</th><td>{{ product.cpu }}</td></tr>
+                            <tr><th>Pin:</th><td>{{ product.battery }}</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% if product.youtube_id %}
+    <div class="row mt-2 mb-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-green fw-bold text-uppercase">
+                    <i class="bi bi-play-btn-fill text-white me-2"></i>VIDEO ĐÁNH GIÁ SẢN PHẨM
+                </div>
+                <div class="card-body p-0 rounded-bottom overflow-hidden">
+                    <div class="ratio ratio-16x9">
+                        <iframe 
+                            src="https://www.youtube.com/embed/{{ product.youtube_id }}" 
+                            title="YouTube video player" 
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                            referrerpolicy="strict-origin-when-cross-origin" 
+                            allowfullscreen>
+                        </iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-green fw-bold text-uppercase">HỎI ĐÁP & ĐÁNH GIÁ SẢN PHẨM</div>
+                <div class="card-body p-4">
+                    
+                    {% if user.is_authenticated %}
+                    <form id="comment-form" class="mb-5 bg-light p-4 rounded border">
+                        <h5 class="fw-bold mb-3 text-success">Gửi nhận xét của bạn</h5>
+                        <div class="mb-3">
+                            <label class="small fw-bold">Đánh giá sao:</label>
+                            <select class="form-select w-auto d-inline-block border-green ms-2" id="review-rating">
+                                <option value="5">5 Sao (Tuyệt vời)</option>
+                                <option value="4">4 Sao (Tốt)</option>
+                                <option value="3">3 Sao (Bình thường)</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <textarea class="form-control border-green" id="review-content" rows="3" placeholder="Chia sẻ trải nghiệm..." required></textarea>
+                        </div>
+                        
+                        <div class="alert alert-success py-2 mb-3 shadow-sm border-0" style="font-size: 0.9rem; background-color: #e8f5e9; color: #198754;">
+                            <i class="bi bi-person-check-fill me-1"></i> Bạn đang bình luận bằng tài khoản: <strong>{{ user.username }}</strong>
+                        </div>
+                        <input type="hidden" id="review-name" value="{{ user.get_full_name|default:user.username }}">
+                        <input type="hidden" id="review-email" value="{{ user.email }}">
+                        <input type="hidden" id="review-phone" value="">
+                        
+                        <button type="submit" class="btn btn-green fw-bold px-4">GỬI ĐÁNH GIÁ</button>
+                    </form>
+                    {% else %}
+                    <div class="alert alert-info shadow-sm border-0 d-flex align-items-center mb-5" role="alert">
+                        <i class="bi bi-info-circle-fill fs-4 me-3 text-info"></i>
+                        <div>
+                            <strong>Bạn chưa đăng nhập!</strong><br>
+                            Vui lòng <a href="{% url 'login' %}" class="text-danger fw-bold text-decoration-none">Đăng nhập</a> hoặc <a href="{% url 'register' %}" class="text-danger fw-bold text-decoration-none">Đăng ký</a> để có thể gửi đánh giá và bình luận về sản phẩm này.
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div id="comment-list">
+                        {% for review in product.reviews.all %}
+                            {% if review.is_parent and review.is_active %}
+                            <div class="d-flex mb-4 p-3 border-bottom">
+                                <div class="bg-success text-white rounded-circle d-flex align-items-center justify-content-center fw-bold me-3 shadow-sm" style="width: 50px; height: 50px; flex-shrink: 0;">
+                                    {{ review.name|make_list|first|upper }}
+                                </div>
+                                <div class="flex-grow-1">
+                                    <div class="d-flex justify-content-between">
+                                        <h6 class="fw-bold mb-1">{{ review.name }} <span class="text-warning">({{ review.rating }} ⭐)</span></h6>
+                                        <small class="text-muted">{{ review.created_at|date:"H:i d/m/Y" }}</small>
+                                    </div>
+                                    <p class="mb-2 text-secondary">{{ review.content }}</p>
+
+                                    {% if user.is_staff %}
+                                        <small><a href="javascript:void(0);" class="text-green fw-bold btn-show-reply" data-target="reply-form-{{ review.id }}">Phản hồi</a></small>
+                                        <div id="reply-form-{{ review.id }}" class="mt-2 d-none">
+                                            <textarea class="form-control border-green mb-2" id="reply-content-{{ review.id }}" rows="2" placeholder="Trả lời..."></textarea>
+                                            <button class="btn btn-sm btn-green btn-submit-reply" data-parent-id="{{ review.id }}">Gửi</button>
+                                        </div>
+                                    {% endif %}
+                                    
+                                    <div id="replies-for-{{ review.id }}" class="mt-3">
+                                    {% for reply in review.replies.all %}
+                                        {% if reply.is_active %}
+                                        <div class="d-flex mt-2 bg-light p-2 rounded border-start border-4 border-success">
+                                            <div class="flex-grow-1">
+                                                <h6 class="fw-bold mb-1 small text-success">Admin NNIT Shop</h6>
+                                                <p class="mb-1 small">{{ reply.content }}</p>
+                                            </div>
+                                        </div>
+                                        {% endif %}
+                                    {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1055;">
+    <div id="cartToast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+        <div class="d-flex">
+            <div class="toast-body fw-bold">
+                <i class="bi bi-cart-check-fill me-2"></i> Bạn đã thêm vào giỏ thành công!
+            </div>
+            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    $('.storage-option').on('click', function() {
+        $('.storage-option').removeClass('active');
+        $(this).addClass('active');
+        let variantId = $(this).data('variant-id');
+        $('#selected-variant').val(variantId);
+        $.ajax({
+            type: 'GET',
+            url: '{% url "get_variant_price" %}',
+            data: { variant_id: variantId },
+            success: function(res) {
+                if (res.is_sale) {
+                    $('#display-price').text(res.sale_price + ' ₫');
+                    $('#display-old-price').text(res.price + ' ₫').removeClass('d-none');
+                } else {
+                    $('#display-price').text(res.price + ' ₫');
+                    $('#display-old-price').addClass('d-none');
+                }
+            }
+        });
+    });
+
+    $('#add-cart').on('click', function(e) {
+        e.preventDefault();
+        $.ajax({
+            type: 'POST',
+            url: '{% url "cart_add" %}',
+            data: {
+                variant_id: $('#selected-variant').val(),
+                product_qty: $('#qty-cart').val(),
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+                action: 'post'
+            },
+            success: function(json) {
+                // ĐÃ SỬA: XỬ LÝ LỖI TRẢ VỀ TỪ BACKEND NẾU CHƯA ĐĂNG NHẬP
+                if (json.error) {
+                    alert(json.error);
+                    window.location.href = "{% url 'login' %}";
+                } else {
+                    const toast = new bootstrap.Toast(document.getElementById('cartToast'));
+                    toast.show();
+                    $('#cart_quantity').text(json.qty);
+                }
+            }
+        }); 
+    });
+
+    $('#comment-form').on('submit', function(e) {
+        e.preventDefault();
+        $.ajax({
+            type: 'POST',
+            url: '{% url "add_review" %}',
+            data: {
+                product_id: '{{ product.id }}',
+                name: $('#review-name').val(),
+                phone: $('#review-phone').val(),
+                email: $('#review-email').val(),
+                content: $('#review-content').val(),
+                rating: $('#review-rating').val(),
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+            },
+            success: function(res) {
+                if(res.status === 'success') {
+                    location.reload(); 
+                }
+            }
+        });
+    });
+
+    $('.btn-show-reply').on('click', function() {
+        $('#' + $(this).data('target')).toggleClass('d-none');
+    });
+
+    $('.btn-submit-reply').on('click', function(e) {
+        e.preventDefault();
+        let parentId = $(this).data('parent-id');
+        let content = $('#reply-content-' + parentId).val();
+        if (!content.trim()) return;
+        $.ajax({
+            type: 'POST',
+            url: '{% url "add_review" %}',
+            data: {
+                product_id: '{{ product.id }}',
+                parent_id: parentId,
+                content: content,
+                csrfmiddlewaretoken: '{{ csrf_token }}',
+            },
+            success: function(res) {
+                if(res.status === 'success') {
+                    location.reload();
+                }
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

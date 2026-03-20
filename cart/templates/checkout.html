@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-5 mb-5">
+    <div class="row">
+        <div class="col-md-7">
+            <div class="card shadow-sm border-success border-opacity-25">
+                <div class="card-header bg-success text-white fw-bold">THÔNG TIN GIAO HÀNG</div>
+                <div class="card-body p-4">
+                    <form id="order-form">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Họ và tên người nhận</label>
+                            <input type="text" class="form-control border-success" id="full_name" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email liên hệ</label>
+                            <input type="email" class="form-control border-success" id="email" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Địa chỉ chi tiết</label>
+                            <input type="text" class="form-control border-success" id="address" placeholder="Số nhà, tên đường..." required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Tỉnh/Thành phố</label>
+                            <input type="text" class="form-control border-success" id="city" required>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-5">
+            <div class="card shadow-sm border-success">
+                <div class="card-header bg-light fw-bold text-success">ĐƠN HÀNG CỦA BẠN</div>
+                <div class="card-body">
+                    {% for variant in cart_variants %}
+                        <div class="d-flex justify-content-between mb-3 align-items-center">
+                            <div>
+                                <span class="fw-bold">{{ variant.product.name }}</span><br>
+                                <small class="text-muted">{{ variant.color.name }} | {{ variant.storage.capacity }}</small>
+                                <span class="badge bg-success ms-2">x
+                                    {% for key, value in quantities.items %}
+                                        {% if key == variant.id|slugify %} {{ value }} {% endif %}
+                                    {% endfor %}
+                                </span>
+                            </div>
+                            <span class="text-danger fw-bold">
+                                {% if variant.is_sale %}{{ variant.formatted_sale_price }}{% else %}{{ variant.formatted_price }}{% endif %} ₫
+                            </span>
+                        </div>
+                    {% endfor %}
+                    <hr>
+                    <div class="d-flex justify-content-between">
+                        <h5 class="fw-bold">TỔNG CỘNG:</h5>
+                        <h5 class="text-danger fw-bold fs-4">{{ totals }} ₫</h5>
+                    </div>
+                    <button type="button" id="place-order" class="btn btn-success w-100 mt-4 fw-bold py-3 shadow">
+                        <i class="bi bi-check-circle-fill me-2"></i> HOÀN TẤT ĐẶT HÀNG
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).on('click', '#place-order', function(e){
+    e.preventDefault();
+    if(!$('#full_name').val() || !$('#address').val()){
+        alert("Bạn ơi, nhập đủ tên và địa chỉ mới đặt hàng được nhé!");
+        return;
+    }
+
+    $.ajax({
+        type: 'POST',
+        url: '{% url "process_order" %}',
+        data: {
+            full_name: $('#full_name').val(),
+            email: $('#email').val(),
+            address: $('#address').val(),
+            city: $('#city').val(),
+            csrfmiddlewaretoken: '{{ csrf_token }}',
+            action: 'post'
+        },
+        success: function(json){
+            if(json.success){
+                alert("Đơn hàng đã được ghi nhận. Chúc mừng BẠN!");
+                window.location.href = "{% url 'home' %}";
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

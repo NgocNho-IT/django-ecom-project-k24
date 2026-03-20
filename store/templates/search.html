@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<style>
+    .product-card { transition: transform 0.3s ease, box-shadow 0.3s ease; }
+    .product-card:hover { transform: translateY(-8px); box-shadow: 0 10px 20px rgba(25, 135, 84, 0.2) !important; border-color: #198754 !important; }
+</style>
+
+<header class="bg-success py-4">
+    <div class="container px-4 px-lg-5 my-4">
+        <div class="text-center text-white">
+            <h2 class="fw-bolder">Kết quả tìm kiếm</h2>
+            {% if query %}
+                <p class="lead fw-normal text-white-50 mb-0">Tìm thấy <strong>{{ products|length }}</strong> sản phẩm cho từ khóa: "<strong>{{ query }}</strong>"</p>
+            {% else %}
+                <p class="lead fw-normal text-white-50 mb-0">Bạn chưa nhập từ khóa tìm kiếm.</p>
+            {% endif %}
+        </div>
+    </div>
+</header>
+
+<section class="py-5" style="min-height: 50vh;">
+    <div class="container px-4 px-lg-5 mt-4">
+        {% if products %}
+            <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+                {% for product in products %}
+                <div class="col mb-5">
+                    <div class="card h-100 shadow-sm border-success border-opacity-25 product-card">
+                        {% with default_variant=product.variants.first %}
+                        
+                        {% if default_variant.is_sale %}
+                        <div class="badge bg-danger text-white position-absolute" style="top: 0.5rem; right: 0.5rem; padding: 0.5em 0.8em; font-size: 0.85rem; z-index: 1;">Giảm giá</div>
+                        {% endif %}
+
+                        <a href="{% url 'product' product.id %}">
+                            <img class="card-img-top p-3" src="{{ product.image.url }}" alt="{{ product.name }}" style="object-fit: contain; height: 200px; width: 100%;" />
+                        </a>
+                        
+                        <div class="card-body p-4 pt-2">
+                            <div class="text-center">
+                                <h6 class="fw-bolder mb-3">
+                                    <a href="{% url 'product' product.id %}" class="text-dark text-decoration-none">{{ product.name }}</a>
+                                </h6>
+                                <div class="d-flex justify-content-center small text-warning mb-2">
+                                    <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                                </div>
+                                {% if default_variant %}
+                                    {% if default_variant.is_sale %}
+                                        <span class="text-muted text-decoration-line-through me-2">{{ default_variant.formatted_price }} ₫</span>
+                                        <span class="text-danger fw-bold fs-5">{{ default_variant.formatted_sale_price }} ₫</span>
+                                    {% else %}
+                                        <span class="text-success fw-bold fs-5">{{ default_variant.formatted_price }} ₫</span>
+                                    {% endif %}
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                            <div class="text-center">
+                                <a class="btn btn-outline-success mt-auto w-100 fw-bold" href="{% url 'product' product.id %}">Xem chi tiết</a>
+                            </div>
+                        </div>
+                        {% endwith %}
+                    </div>
+                </div>
+                {% endfor %} 
+            </div> 
+        {% else %}
+            <div class="text-center py-5">
+                <i class="bi bi-search text-muted mb-3" style="font-size: 4rem;"></i>
+                <h4 class="fw-bold text-muted">Không tìm thấy sản phẩm nào!</h4>
+                <p class="text-muted">Vui lòng thử lại bằng các từ khóa khác (Ví dụ: Samsung, iPhone...)</p>
+                <a href="{% url 'home' %}" class="btn btn-success mt-3"><i class="bi bi-house-door me-2"></i>Về trang chủ</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

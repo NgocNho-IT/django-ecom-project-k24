@@ -1,0 +1,192 @@
+<style>
+    .navbar {
+        backdrop-filter: blur(10px);
+        background-color: rgba(255, 255, 255, 0.95) !important;
+        border-bottom: 2px solid #198754;
+        transition: all 0.3s ease;
+        z-index: 1000 !important;
+    }
+
+    .search-group {
+        border-radius: 50px;
+        overflow: hidden;
+        border: 1px solid #198754;
+        background: #fff;
+        transition: 0.3s;
+    }
+    .search-group:focus-within {
+        box-shadow: 0 0 12px rgba(25, 135, 84, 0.3);
+        transform: translateY(-1px);
+    }
+    .search-input-clean {
+        border: none !important;
+        box-shadow: none !important;
+        padding-left: 15px;
+    }
+    .search-btn-clean {
+        border: none !important;
+        background: #198754;
+        color: white;
+        transition: 0.2s;
+    }
+    .search-btn-clean:hover {
+        background: #145a32;
+    }
+
+    .nav-link {
+        position: relative;
+        font-weight: 600 !important;
+        color: #333 !important;
+    }
+    .nav-link:hover { color: #198754 !important; }
+    .nav-link::after {
+        content: '';
+        position: absolute;
+        width: 0;
+        height: 2px;
+        bottom: 0;
+        left: 0;
+        background-color: #198754;
+        transition: 0.3s;
+    }
+    .nav-link:hover::after { width: 100%; }
+
+    .dropdown-menu {
+        border-radius: 15px !important;
+        border: none !important;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+        margin-top: 10px !important;
+        padding: 10px !important;
+    }
+    .dropdown-item {
+        border-radius: 10px;
+        padding: 8px 15px;
+        transition: 0.2s;
+    }
+    .dropdown-item:hover {
+        background-color: #e8f5e9 !important;
+        color: #198754 !important;
+    }
+
+    .user-avatar-circle {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(45deg, #198754, #145a32);
+        color: white;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        font-size: 0.8rem;
+        font-weight: bold;
+        margin-right: 8px;
+    }
+
+    .ui-autocomplete {
+        z-index: 2147483647 !important;
+        border-radius: 15px !important;
+        border: 1px solid #198754 !important;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1) !important;
+        padding: 8px 0 !important;
+    }
+</style>
+
+<nav class="navbar navbar-expand-lg navbar-light sticky-top shadow-sm">
+    <div class="container px-4">
+        <a class="navbar-brand fw-bold text-success fs-3" href="{% url 'home' %}">
+           NNIT Shop
+        </a>
+        
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navContent">
+            <span class="bi bi-list fs-1 text-success"></span>
+        </button>
+        
+        <div class="collapse navbar-collapse" id="navContent">
+            <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Trang chủ</a></li>
+                <li class="nav-item"><a class="nav-link" href="{% url 'about' %}">Giới thiệu</a></li>
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" id="catDrop" role="button" data-bs-toggle="dropdown">Danh mục</a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item fw-bold text-success" href="{% url 'category_summary' %}">Tất cả sản phẩm</a></li>
+                        <li><hr class="dropdown-divider"></li>
+                        {% for cat in categories %}
+                            <li><a class="dropdown-item" href="{% url 'category' cat.name %}">{{ cat.name }}</a></li>
+                        {% endfor %}
+                    </ul>
+                </li>
+            </ul>
+
+            <form class="d-flex mx-auto my-2 my-lg-0" action="{% url 'search' %}" method="GET">
+                <div class="input-group search-group" style="width: 320px;">
+                    <input id="search-input" class="form-control form-control-sm search-input-clean" type="search" placeholder="Bạn tìm gì nào..." name="q" value="{{ query|default:'' }}" autocomplete="off">
+                    <button class="btn search-btn-clean px-3" type="submit"><i class="bi bi-search"></i></button>
+                </div>
+            </form>
+
+            <ul class="navbar-nav ms-auto align-items-center">
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" data-bs-toggle="dropdown">
+                             <div class="user-avatar-circle shadow-sm">
+                                {{ user.username|first|upper }}
+                             </div>
+                             <span class="text-success fw-bold">{{ user.username }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end shadow border-0 mt-2">
+                            {% if user.is_staff %}
+                                <li><a class="dropdown-item fw-bold text-primary" href="{% url 'admin_dashboard' %}"><i class="bi bi-speedometer2 me-2"></i> Quản trị Shop</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                            {% endif %}
+                            <li><a class="dropdown-item" href="{% url 'update_user' %}"><i class="bi bi-person me-2"></i> Hồ sơ cá nhân</a></li>
+                            <li><a class="dropdown-item" href="{% url 'update_password' %}"><i class="bi bi-key me-2"></i> Đổi mật khẩu</a></li>
+                            <li><a class="dropdown-item" href="{% url 'orders' %}"><i class="bi bi-bag-check me-2"></i> Đơn hàng</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item text-danger fw-bold" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-2"></i> Đăng xuất</a></li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Đăng nhập</a></li>
+                    <li class="nav-item ms-lg-2"><a class="btn btn-success btn-sm rounded-pill px-4 fw-bold shadow-sm" href="{% url 'register' %}">Đăng ký</a></li>
+                {% endif %}
+
+                <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                    <a href="{% url 'cart_summary' %}" class="btn btn-outline-success border-2 rounded-pill px-3 fw-bold position-relative">
+                        <i class="bi-cart-fill"></i>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm" id="cart_quantity">
+                            {{ cart|length }}
+                        </span>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+<script>
+    $(function() {
+        if ($("#search-input").length) {
+            $("#search-input").autocomplete({
+                source: "{% url 'search_autocomplete' %}",
+                minLength: 1,
+                select: function(event, ui) {
+                    window.location.href = "/product/" + ui.item.id;
+                }
+            }).autocomplete("instance")._renderItem = function(ul, item) {
+                return $("<li>")
+                    .append(`
+                        <div class="d-flex align-items-center p-2" style="cursor:pointer;">
+                            <img src="${item.image}" class="rounded me-3 border shadow-sm" style="width:45px; height:45px; object-fit:contain; background:#fff;">
+                            <div>
+                                <div class="fw-bold text-dark small mb-0">${item.label}</div>
+                                <div class="text-danger fw-bold" style="font-size:0.85rem;">${item.price} ₫</div>
+                                <div class="text-muted" style="font-size:0.6rem;">NNIT Shop cam kết máy zin</div>
+                            </div>
+                        </div>
+                    `)
+                    .appendTo(ul);
+            };
+        }
+    });
+</script>

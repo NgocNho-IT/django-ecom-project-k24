@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% block content %}
+<div id="saleCarousel" class="carousel slide bg-success py-5 shadow-sm" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        {% for p in sale_products %}
+        <div class="carousel-item {% if forloop.first %}active{% endif %}">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-white text-center text-md-start">
+                        <h1 class="display-4 fw-bolder">🔥 CƠ HỘI VÀNG</h1>
+                        <h2 class="fw-bold">{{ p.name }}</h2>
+                        <p class="lead">Đang giảm giá cực sốc tại NNIT Shop. Số lượng có hạn!</p>
+                        
+                        {% with v=p.variants.first %}
+                        <div class="mb-4">
+                            <span class="text-white-50 text-decoration-line-through fs-4 me-3">{{ v.formatted_price }} ₫</span>
+                            <span class="text-warning fw-bold fs-2">{{ v.formatted_sale_price }} ₫</span>
+                        </div>
+                        {% endwith %}
+                        
+                        <a href="{% url 'product' p.id %}" class="btn btn-light btn-lg rounded-pill px-5 fw-bold text-success">MUA NGAY</a>
+                    </div>
+                    <div class="col-md-6 d-none d-md-block text-center">
+                        <img src="{{ p.image.url }}" class="img-fluid" style="max-height: 350px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));" alt="{{ p.name }}">
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% empty %}
+        <div class="carousel-item active">
+            <div class="container text-center text-white my-5">
+                <h1 class="display-4 fw-bolder">Mua sắm phong cách</h1>
+                <p class="lead fw-normal text-white-50 mb-0">Khám phá bộ sưu tập sản phẩm mới nhất của chúng tôi</p>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if sale_products.count > 1 %}
+    <button class="carousel-control-prev" type="button" data-bs-target="#saleCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#saleCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+    </button>
+    {% endif %}
+</div>
+
+<section class="py-5">
+    <div class="container px-4 px-lg-5 mt-5">
+        <div class="row gx-4 gx-lg-5 row-cols-2 row-cols-md-3 row-cols-xl-4 justify-content-center">
+
+            {% for product in products %}
+            <div class="col mb-5">
+                <div class="card h-100 shadow-sm border-success border-opacity-25">
+                    
+                    {% with default_variant=product.variants.first %}
+                    
+                    {% if default_variant.is_sale %}
+                    <div class="badge bg-danger text-white position-absolute" 
+                         style="top: 0.5rem; right: 0.5rem; padding: 0.5em 0.8em; font-size: 0.85rem; z-index: 1;">
+                        Giảm giá
+                    </div>
+                    {% endif %}
+
+                    <a href="{% url 'product' product.id %}">
+                        <img class="card-img-top p-3" src="{{ product.image.url }}" alt="{{ product.name }}" style="object-fit: contain; height: 200px; width: 100%;" />
+                    </a>
+                    
+                    <div class="card-body p-4 pt-2">
+                        <div class="text-center">
+                            <h6 class="fw-bolder mb-3">
+                                <a href="{% url 'product' product.id %}" class="text-dark text-decoration-none">
+                                    {{ product.name }}
+                                </a>
+                            </h6>
+                            
+                            <div class="d-flex justify-content-center small text-warning mb-2">
+                                <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                            </div>
+
+                            {% if default_variant %}
+                                {% if default_variant.is_sale %}
+                                    <span class="text-muted text-decoration-line-through me-2">{{ default_variant.formatted_price }} ₫</span>
+                                    <span class="text-danger fw-bold fs-5">{{ default_variant.formatted_sale_price }} ₫</span>
+                                {% else %}
+                                    <span class="text-success fw-bold fs-5">{{ default_variant.formatted_price }} ₫</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">Đang cập nhật giá</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+                        <div class="text-center">
+                            <a class="btn btn-outline-success mt-auto w-100 fw-bold" href="{% url 'product' product.id %}">
+                                Xem chi tiết
+                            </a>
+                        </div>
+                    </div>
+
+                    {% endwith %}
+                </div>
+            </div>
+            {% endfor %} 
+
+        </div> 
+    </div>
+</section>
+{% endblock %}

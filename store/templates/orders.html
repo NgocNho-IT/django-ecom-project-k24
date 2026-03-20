@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% block content %}
+
+<header class="bg-success py-5">
+    <div class="container px-4 px-lg-5 my-5">
+        <div class="text-center text-white">
+            <h1 class="display-4 fw-bolder">Lịch sử mua hàng</h1>
+            <p class="lead fw-normal text-white-50 mb-0">Quản lý các đơn hàng của bạn tại UDA Store</p>
+        </div>
+    </div>
+</header>
+
+<div class="container mt-5 mb-5" style="min-height: 450px;">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card shadow-sm border-success border-opacity-25">
+                <div class="card-header bg-light fw-bold text-success">DANH SÁCH ĐƠN HÀNG</div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead class="table-success">
+                                <tr>
+                                    <th class="ps-4">Mã đơn</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng tiền</th>
+                                    <th>Trạng thái</th>
+                                    <th class="text-center">Hành động</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                <tr class="align-middle">
+                                    <td class="ps-4 fw-bold text-dark">#{{ order.id }}</td>
+                                    <td>{{ order.date_ordered|date:"d/m/Y H:i" }}</td>
+                                    <td class="fw-bold text-danger">{{ order.amount_paid }} ₫</td>
+                                    <td>
+                                        {% if order.shipped %}
+                                            <span class="badge rounded-pill bg-success">Đã giao hàng</span>
+                                        {% else %}
+                                            <span class="badge rounded-pill bg-warning text-dark">Đang xử lý</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'order_detail' order.id %}" class="btn btn-sm btn-outline-success px-3">
+                                            <i class="bi bi-eye"></i> Xem chi tiết
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="5" class="text-center py-5 text-muted">
+                                        <i class="bi bi-box-seam d-block fs-1 mb-2"></i>
+                                        Bạn chưa có đơn hàng nào. Hãy mua sắm ngay nhé!
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-4 text-center">
+                <a href="{% url 'home' %}" class="btn btn-success px-4 py-2 fw-bold shadow-sm">
+                    <i class="bi bi-cart-plus me-2"></i> TIẾP TỤC MUA SẮM
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

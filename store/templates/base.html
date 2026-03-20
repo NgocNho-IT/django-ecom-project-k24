@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+    <meta name="description" content="NNIT Shop - Chuyên smartphone chính hãng" />
+    <meta name="author" content="Đặng Ngọc Nhớ" />
+    <title>NNIT Shop - Django Ecommerce</title>
+    
+    <link rel="icon" type="image/x-icon" href="{% static 'assets/favicon.ico' %}" />
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="{% static 'css/styles.css' %}" rel="stylesheet" />
+    
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.2/themes/base/jquery-ui.css">
+    <script src="https://code.jquery.com/ui/1.13.2/jquery-ui.min.js"></script>
+
+    <style>
+    .ui-autocomplete {
+        z-index: 2000 !important; /* Luôn nằm trên Navbar và Content */
+        max-height: 450px;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background-color: #fff !important;
+        border: 1px solid #ddd !important;
+        border-radius: 0 0 10px 10px;
+        box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        padding: 5px 0;
+    }
+
+    .ui-menu-item {
+        padding: 8px 15px;
+        border-bottom: 1px solid #f8f9fa;
+        cursor: pointer;
+    }
+
+    .ui-menu-item:hover {
+        background-color: #f1f8f5 !important;
+    }
+
+    .ui-menu-item img {
+        width: 45px;
+        height: 45px;
+        object-fit: cover;
+        margin-right: 12px;
+        border-radius: 5px;
+    }
+
+
+    footer a:hover { color: #ffc107 !important; transition: 0.3s; text-decoration: none; }
+    
+    .alert-container {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        z-index: 3000;
+        min-width: 300px;
+    }
+</style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+
+    <div class="alert-container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show shadow-sm" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    </div>
+
+    <main style="min-height: 70vh;">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer class="bg-success text-white pt-5 pb-4 mt-5">
+    <div class="container text-center text-md-start">
+        <div class="row">
+            <div class="col-md-3 col-lg-3 col-xl-3 mx-auto mt-3">
+                <h5 class="text-uppercase mb-4 fw-bold text-white">NNIT SHOP</h5>
+                <p class="small text-light">
+                    Chuyên cung cấp các dòng điện thoại thông minh Samsung, Xiaomi, iPhone chính hãng với mức giá cạnh tranh.
+                </p>
+                <div class="mt-4">
+                    <a href="#" class="text-white me-3"><i class="bi bi-facebook fs-5"></i></a>
+                    <a href="#" class="text-white me-3"><i class="bi bi-youtube fs-5"></i></a>
+                    <a href="#" class="text-white me-3"><i class="bi bi-tiktok fs-5"></i></a>
+                </div>
+            </div>
+
+            <div class="col-md-2 col-lg-2 col-xl-2 mx-auto mt-3">
+                <h6 class="text-uppercase mb-4 fw-bold text-white">Sản Phẩm</h6>
+                <p><a href="/category/iPhone" class="text-light text-decoration-none small">iPhone</a></p>
+                <p><a href="/category/Samsung" class="text-light text-decoration-none small">Samsung Galaxy</a></p>
+                <p><a href="/category/Xiaomi" class="text-light text-decoration-none small">Xiaomi Redmi</a></p>
+            </div>
+
+            <div class="col-md-4 col-lg-3 col-xl-3 mx-auto mt-3">
+                <h6 class="text-uppercase mb-4 fw-bold text-white">Liên Hệ</h6>
+                <p class="small text-light"><i class="bi bi-house-door-fill me-2"></i> K24, Đại học Đông Á, Đà Nẵng</p>
+                <p class="small text-light"><i class="bi bi-envelope-fill me-2"></i> nho.it24c@uda.edu.vn</p>
+                <p class="small text-light"><i class="bi bi-telephone-fill me-2"></i> +84 123 456 789</p>
+            </div>
+        </div>
+
+        <hr class="mb-4 mt-4 border-light">
+
+        <div class="row align-items-center">
+            <div class="col-md-7 col-lg-8 text-md-start">
+                <p class="text-light small mb-0">Copyright © 2026 All rights reserved by:
+                    <a href="#" class="text-warning text-decoration-none fw-bold">Đặng Ngọc Nhớ - IT24C</a>
+                </p>
+            </div>
+            <div class="col-md-5 col-lg-4 text-center text-md-end mt-3 mt-md-0">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/b/b5/PayPal.svg" width="40" class="me-2" alt="Paypal">
+                <img src="https://icolor.vn/wp-content/uploads/2024/08/logo-visa.png" width="40" class="me-2 bg-white rounded p-1" alt="Visa">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/2a/Mastercard-logo.svg" width="40" class="bg-white rounded p-1" alt="MasterCard">
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        $(document).ready(function() {
+            setTimeout(function() {
+                $(".alert").fadeOut('slow');
+            }, 4000);
+        });
+    </script>
+</body>
+</html>
